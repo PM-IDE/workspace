@@ -360,3 +360,35 @@ class DiscoverLoopsStrict(PipelinePart):
     append_uint32_value(config, const_tandem_array_length, self.max_loop_length)
 
     return GrpcPipelinePartBase(defaultPart=create_default_pipeline_part(const_discover_loops_strict, config))
+
+
+class DumpActivitiesLogsJson(PipelinePartWithCallback):
+  def __init__(self,
+               file_path: str,
+               activity_level: int = 0,
+               activities_source: ActivitiesLogsSource = ActivitiesLogsSource.TracesActivities):
+    super().__init__()
+    self.activities_source = activities_source
+    self.activity_level = activity_level
+    self.path = file_path
+
+  def to_grpc_part(self) -> GrpcPipelinePartBase:
+    config = GrpcPipelinePartConfiguration()
+    append_uint32_value(config, const_activity_level, self.activity_level)
+
+    append_enum_value(config,
+                      const_activities_logs_source,
+                      const_activities_logs_source_enum_name,
+                      self.activities_source.name)
+
+    pipeline_part = create_complex_get_context_part(self.uuid,
+                                                    self.__class__.__name__,
+                                                    [const_bytes],
+                                                    const_dump_activities_logs_json,
+                                                    config)
+
+    return GrpcPipelinePartBase(complexContextRequestPart=pipeline_part)
+
+  def execute_callback(self, values: dict[str, GrpcContextValue]):
+    file_bytes = from_grpc_bytes(values[const_bytes].bytes)
+    write_file_bytes(self.path, file_bytes.bytes)

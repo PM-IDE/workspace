@@ -160,6 +160,7 @@ const_serialize_graph_prom = 'SerializeGraphProm'
 const_serialize_graph_prom_bytes = 'SerializeGraphPromBytes'
 const_get_graph_info = 'GetGraphInfo'
 const_get_petri_net_info = 'GetPetriNetInfo'
+const_dump_activities_logs_json = 'DumpActivitiesLogsJson'
 
 const_prepare_software_log = 'PrepareSoftwareEventLog'
 const_shorten_allocation_type = 'ShortenAllocationType'
