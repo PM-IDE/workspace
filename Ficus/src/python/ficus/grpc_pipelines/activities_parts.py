@@ -366,15 +366,18 @@ class DumpActivitiesLogsJson(PipelinePartWithCallback):
   def __init__(self,
                file_path: str,
                activity_level: int = 0,
-               activities_source: ActivitiesLogsSource = ActivitiesLogsSource.TracesActivities):
+               activities_source: ActivitiesLogsSource = ActivitiesLogsSource.TracesActivities,
+               flat_map: bool = False):
     super().__init__()
     self.activities_source = activities_source
     self.activity_level = activity_level
     self.path = file_path
+    self.flat_map = flat_map
 
   def to_grpc_part(self) -> GrpcPipelinePartBase:
     config = GrpcPipelinePartConfiguration()
     append_uint32_value(config, const_activity_level, self.activity_level)
+    append_bool_value(config, const_flat_map, self.flat_map)
 
     append_enum_value(config,
                       const_activities_logs_source,

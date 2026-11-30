@@ -141,6 +141,7 @@ fn test_event_log_all_concrete_keys() {
     assert_existence::<OcelAnnotationCreationError>(&OCEL_ANNOTATION, &mut used);
     assert_existence::<GraphInfo>(&GRAPH_INFO, &mut used);
     assert_existence::<PetriNetInfo>(&PETRI_NET_INFO, &mut used);
+    assert_existence::<bool>(FLAT_MAP, &mut used);
 
     assert_eq!(used.len(), get_all_keys_names().len())
 }
@@ -248,7 +249,8 @@ fn get_all_keys_names() -> Vec<String> {
         "merge_sequences_of_events",
         "ocel_annotation",
         "graph_info",
-        "petri_net_info"
+        "petri_net_info",
+        "flat_map"
     ]
 }
 
@@ -357,6 +359,7 @@ fn test_equivalence_of_keys() {
     assert_keys_equivalence::<bool>(&OCEL_ANNOTATION, &mut used);
     assert_keys_equivalence::<GraphInfo>(&GRAPH_INFO, &mut used);
     assert_keys_equivalence::<PetriNetInfo>(&PETRI_NET_INFO, &mut used);
+    assert_keys_equivalence::<bool>(FLAT_MAP, &mut used);
 
     assert_eq!(used.len(), get_all_keys_names().len())
 }

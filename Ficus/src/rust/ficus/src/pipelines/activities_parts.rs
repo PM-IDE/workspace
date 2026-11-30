@@ -4,7 +4,6 @@ use super::{
   errors::pipeline_errors::{PipelinePartExecutionError, RawPartExecutionError},
   pipelines::{DefaultPipelinePart, PipelinePart, PipelinePartFactory},
 };
-use crate::pipelines::keys::context_keys::BYTES_KEY;
 use crate::{
   event_log::{
     bxes::xes_to_bxes_converter::write_event_log_to_bxes,
@@ -30,10 +29,10 @@ use crate::{
     context::PipelineInfrastructure,
     keys::context_keys::{
       ACTIVITIES_KEY, ACTIVITIES_LOGS_SOURCE_KEY, ACTIVITY_IN_TRACE_FILTER_KIND_KEY, ACTIVITY_LEVEL_KEY, ACTIVITY_NAME_KEY,
-      ADJUSTING_MODE_KEY, DISCOVER_ACTIVITY_INSTANCES_STRICT_KEY, EVENTS_COUNT_KEY, EVENT_CLASS_REGEX_KEY, EVENT_LOG_KEY,
-      EXECUTE_ONLY_ON_LAST_EXTRACTION_KEY, HASHES_EVENT_LOG_KEY, LOG_SERIALIZATION_FORMAT_KEY, MIN_ACTIVITY_LENGTH_KEY,
-      NARROW_ACTIVITIES_KEY, PATH_KEY, PATTERNS_DISCOVERY_STRATEGY_KEY, PATTERNS_KEY, PATTERNS_KIND_KEY, PIPELINE_KEY,
-      REGEXES_KEY, REGEX_KEY, REPEAT_SETS_KEY, TRACE_ACTIVITIES_KEY, UNDEF_ACTIVITY_HANDLING_STRATEGY_KEY, UNDERLYING_EVENTS_COUNT_KEY,
+      ADJUSTING_MODE_KEY, BYTES_KEY, DISCOVER_ACTIVITY_INSTANCES_STRICT_KEY, EVENT_CLASS_REGEX_KEY, EVENT_LOG_KEY, EVENTS_COUNT_KEY,
+      EXECUTE_ONLY_ON_LAST_EXTRACTION_KEY, FLAT_MAP_KEY, HASHES_EVENT_LOG_KEY, LOG_SERIALIZATION_FORMAT_KEY, MIN_ACTIVITY_LENGTH_KEY,
+      NARROW_ACTIVITIES_KEY, PATH_KEY, PATTERNS_DISCOVERY_STRATEGY_KEY, PATTERNS_KEY, PATTERNS_KIND_KEY, PIPELINE_KEY, REGEX_KEY,
+      REGEXES_KEY, REPEAT_SETS_KEY, TRACE_ACTIVITIES_KEY, UNDEF_ACTIVITY_HANDLING_STRATEGY_KEY, UNDERLYING_EVENTS_COUNT_KEY,
     },
     pipeline_parts::{PIPELINE_PARTS, PipelineParts},
   },
@@ -541,28 +540,57 @@ impl PipelineParts {
       }
 
       let logs_to_activities = Self::create_activities_to_logs(context, config)?;
-      let logs_dtos = logs_to_activities.values().into_iter().map(|log| {
-        let log = log.borrow();
-        LogDto {
-          traces: log.traces().iter().map(|t| {
-            let t = t.borrow();
-            t.events().iter().map(|e| {
-              let e = e.borrow();
-              EventDto {
-                name: e.name().to_owned(),
-                log_time: e.timestamp().clone(),
-                attributes: e.payload_map().unwrap_or(&Default::default()).iter().map(|(k, v)| {
-                  (k.to_string(), v.to_string_repr().to_string())
-                }).collect(),
-              }
-            }).collect()
-          }).collect(),
+      let flat_map = Self::get_user_data(config, &FLAT_MAP_KEY)?;
+
+      let map_trace = |t: &Rc<RefCell<XesTraceImpl>>| {
+        let t = t.borrow();
+        t.events()
+          .iter()
+          .map(|e| {
+            let e = e.borrow();
+            EventDto {
+              name: e.name().to_owned(),
+              log_time: *e.timestamp(),
+              attributes: e
+                .payload_map()
+                .unwrap_or(&Default::default())
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string_repr().to_string()))
+                .collect(),
+            }
+          })
+          .collect::<Vec<_>>()
+      };
+
+      let bytes = match flat_map {
+        true => {
+          let log_dto = LogDto {
+            traces: logs_to_activities
+              .values()
+              .flat_map(|log| log.borrow().traces().iter().map(map_trace).collect::<Vec<_>>())
+              .collect(),
+          };
+
+          serde_json::to_vec(&[log_dto])
         }
-      }).collect::<Vec<_>>();
+        false => {
+          let logs_dtos = logs_to_activities
+            .values()
+            .map(|log| {
+              let log = log.borrow();
+              LogDto {
+                traces: log.traces().iter().map(map_trace).collect(),
+              }
+            })
+            .collect::<Vec<_>>();
+
+          serde_json::to_vec(logs_dtos.as_slice())
+        }
+      };
 
       context.put_concrete(
         BYTES_KEY.key(),
-        serde_json::to_vec(logs_dtos.as_slice()).map_err(|e| PipelinePartExecutionError::new_raw(e.to_string()))?
+        bytes.map_err(|e| PipelinePartExecutionError::new_raw(e.to_string()))?,
       );
 
       Ok(())

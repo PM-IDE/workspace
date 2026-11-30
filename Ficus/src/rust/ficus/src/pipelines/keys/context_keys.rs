@@ -143,6 +143,7 @@ pub const PUT_NOISE_EVENTS_IN_ONE_CLUSTER: &str = "put_noise_events_in_one_clust
 pub const OCEL_ANNOTATION: &str = "ocel_annotation";
 pub const GRAPH_INFO: &str = "graph_info";
 pub const PETRI_NET_INFO: &str = "petri_net_info";
+pub const FLAT_MAP: &str = "flat_map";
 
 #[macro_export]
 macro_rules! context_key {
@@ -255,6 +256,7 @@ context_key! { PUT_NOISE_EVENTS_IN_ONE_CLUSTER, bool }
 context_key! { OCEL_ANNOTATION, OcelAnnotation }
 context_key! { GRAPH_INFO, GraphInfo }
 context_key! { PETRI_NET_INFO, PetriNetInfo }
+context_key! { FLAT_MAP, bool }
 
 pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
   match name {
@@ -351,6 +353,7 @@ pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
     OCEL_ANNOTATION => Some(OCEL_ANNOTATION_KEY.deref() as &dyn ContextKey),
     GRAPH_INFO => Some(GRAPH_INFO_KEY.deref() as &dyn ContextKey),
     PETRI_NET_INFO => Some(PETRI_NET_INFO_KEY.deref() as &dyn ContextKey),
+    FLAT_MAP => Some(FLAT_MAP_KEY.deref() as &dyn ContextKey),
     _ => None,
   }
 }

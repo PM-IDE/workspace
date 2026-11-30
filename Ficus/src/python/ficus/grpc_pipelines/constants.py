@@ -79,6 +79,7 @@ const_put_noise_events_in_one_cluster = 'put_noise_events_in_one_cluster'
 const_ocel_annotation = "ocel_annotation"
 const_graph_info = 'graph_info'
 const_petri_net_info = 'petri_net_info'
+const_flat_map = 'flat_map'
 
 const_draw_placement_of_event_by_regex = 'DrawPlacementOfEventsByRegex'
 const_draw_full_activities_diagram = 'DrawFullActivitiesDiagram'
