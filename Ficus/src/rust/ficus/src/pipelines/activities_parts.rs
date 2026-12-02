@@ -29,10 +29,10 @@ use crate::{
     context::PipelineInfrastructure,
     keys::context_keys::{
       ACTIVITIES_KEY, ACTIVITIES_LOGS_SOURCE_KEY, ACTIVITY_IN_TRACE_FILTER_KIND_KEY, ACTIVITY_LEVEL_KEY, ACTIVITY_NAME_KEY,
-      ADJUSTING_MODE_KEY, BYTES_KEY, DISCOVER_ACTIVITY_INSTANCES_STRICT_KEY, EVENT_CLASS_REGEX_KEY, EVENT_LOG_KEY, EVENTS_COUNT_KEY,
+      ADJUSTING_MODE_KEY, BYTES_KEY, DISCOVER_ACTIVITY_INSTANCES_STRICT_KEY, EVENTS_COUNT_KEY, EVENT_CLASS_REGEX_KEY, EVENT_LOG_KEY,
       EXECUTE_ONLY_ON_LAST_EXTRACTION_KEY, FLAT_MAP_KEY, HASHES_EVENT_LOG_KEY, LOG_SERIALIZATION_FORMAT_KEY, MIN_ACTIVITY_LENGTH_KEY,
-      NARROW_ACTIVITIES_KEY, PATH_KEY, PATTERNS_DISCOVERY_STRATEGY_KEY, PATTERNS_KEY, PATTERNS_KIND_KEY, PIPELINE_KEY, REGEX_KEY,
-      REGEXES_KEY, REPEAT_SETS_KEY, TRACE_ACTIVITIES_KEY, UNDEF_ACTIVITY_HANDLING_STRATEGY_KEY, UNDERLYING_EVENTS_COUNT_KEY,
+      NARROW_ACTIVITIES_KEY, PATH_KEY, PATTERNS_DISCOVERY_STRATEGY_KEY, PATTERNS_KEY, PATTERNS_KIND_KEY, PIPELINE_KEY,
+      REGEXES_KEY, REGEX_KEY, REPEAT_SETS_KEY, TRACE_ACTIVITIES_KEY, UNDEF_ACTIVITY_HANDLING_STRATEGY_KEY, UNDERLYING_EVENTS_COUNT_KEY,
     },
     pipeline_parts::{PIPELINE_PARTS, PipelineParts},
   },
@@ -41,7 +41,7 @@ use crate::{
     user_data::user_data::{UserData, UserDataImpl},
   },
 };
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::TimeDelta;
 use std::{cell::RefCell, collections::HashMap, path::Path, rc::Rc, str::FromStr, sync::Arc};
 
 pub enum UndefActivityHandlingStrategyDto {
@@ -529,14 +529,7 @@ impl PipelineParts {
     |context: &mut PipelineContext, _, config: &UserDataImpl| {
       #[derive(serde::Serialize)]
       struct LogDto {
-        traces: Vec<Vec<EventDto>>,
-      }
-
-      #[derive(serde::Serialize)]
-      struct EventDto {
-        name: String,
-        log_time: DateTime<Utc>,
-        attributes: HashMap<String, String>,
+        traces: Vec<Vec<HashMap<String, String>>>,
       }
 
       let logs_to_activities = Self::create_activities_to_logs(context, config)?;
@@ -548,16 +541,17 @@ impl PipelineParts {
           .iter()
           .map(|e| {
             let e = e.borrow();
-            EventDto {
-              name: e.name().to_owned(),
-              log_time: *e.timestamp(),
-              attributes: e
-                .payload_map()
-                .unwrap_or(&Default::default())
-                .iter()
-                .map(|(k, v)| (k.to_string(), v.to_string_repr().to_string()))
-                .collect(),
-            }
+
+            HashMap::from_iter(
+              std::iter::once(("name".to_string(), e.name().to_string()))
+                .chain(std::iter::once(("time".to_string(), e.timestamp().to_rfc3339())))
+                .chain(
+                  e.payload_map()
+                    .unwrap_or(&Default::default())
+                    .iter()
+                    .map(|(k, v)| (k.to_string(), v.to_string_repr().to_string())),
+                ),
+            )
           })
           .collect::<Vec<_>>()
       };
