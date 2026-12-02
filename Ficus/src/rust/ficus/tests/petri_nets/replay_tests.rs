@@ -93,7 +93,7 @@ fn execute_test_with_replay(net: &DefaultPetriNet, log: &impl EventLog, expected
         let t = net.transition(id);
         match t.is_silent() {
           true => "tau".to_string(),
-          false => t.name().to_owned()
+          false => t.name().to_owned(),
         }
       })
       .collect();

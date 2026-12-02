@@ -155,7 +155,7 @@ impl PipelineParts {
       Self::serialize_graph_prom_bytes(),
       Self::get_graph_info(),
       Self::get_petri_net_info(),
-      Self::dump_activities_logs_json()
+      Self::dump_activities_logs_json(),
     ];
 
     let mut names_to_parts = HashMap::new();
