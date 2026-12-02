@@ -29,8 +29,8 @@ use crate::{
     context::PipelineInfrastructure,
     keys::context_keys::{
       ACTIVITIES_KEY, ACTIVITIES_LOGS_SOURCE_KEY, ACTIVITY_IN_TRACE_FILTER_KIND_KEY, ACTIVITY_LEVEL_KEY, ACTIVITY_NAME_KEY,
-      ADJUSTING_MODE_KEY, DISCOVER_ACTIVITY_INSTANCES_STRICT_KEY, EVENT_CLASS_REGEX_KEY, EVENT_LOG_KEY, EVENTS_COUNT_KEY,
-      EXECUTE_ONLY_ON_LAST_EXTRACTION_KEY, HASHES_EVENT_LOG_KEY, LOG_SERIALIZATION_FORMAT_KEY, MIN_ACTIVITY_LENGTH_KEY,
+      ADJUSTING_MODE_KEY, BYTES_KEY, DISCOVER_ACTIVITY_INSTANCES_STRICT_KEY, EVENT_CLASS_REGEX_KEY, EVENT_LOG_KEY, EVENTS_COUNT_KEY,
+      EXECUTE_ONLY_ON_LAST_EXTRACTION_KEY, FLAT_MAP_KEY, HASHES_EVENT_LOG_KEY, LOG_SERIALIZATION_FORMAT_KEY, MIN_ACTIVITY_LENGTH_KEY,
       NARROW_ACTIVITIES_KEY, PATH_KEY, PATTERNS_DISCOVERY_STRATEGY_KEY, PATTERNS_KEY, PATTERNS_KIND_KEY, PIPELINE_KEY, REGEX_KEY,
       REGEXES_KEY, REPEAT_SETS_KEY, TRACE_ACTIVITIES_KEY, UNDEF_ACTIVITY_HANDLING_STRATEGY_KEY, UNDERLYING_EVENTS_COUNT_KEY,
     },
@@ -519,6 +519,73 @@ impl PipelineParts {
 
         log_number += 1;
       }
+
+      Ok(())
+    }
+  );
+
+  pipeline_part!(
+    dump_activities_logs_json,
+    |context: &mut PipelineContext, _, config: &UserDataImpl| {
+      #[derive(serde::Serialize)]
+      struct LogDto {
+        traces: Vec<Vec<HashMap<String, String>>>,
+      }
+
+      let logs_to_activities = Self::create_activities_to_logs(context, config)?;
+      let flat_map = Self::get_user_data(config, &FLAT_MAP_KEY)?;
+
+      let map_trace = |t: &Rc<RefCell<XesTraceImpl>>| {
+        let t = t.borrow();
+        t.events()
+          .iter()
+          .map(|e| {
+            let e = e.borrow();
+
+            HashMap::from_iter(
+              std::iter::once(("name".to_string(), e.name().to_string()))
+                .chain(std::iter::once(("time".to_string(), e.timestamp().to_rfc3339())))
+                .chain(
+                  e.payload_map()
+                    .unwrap_or(&Default::default())
+                    .iter()
+                    .map(|(k, v)| (k.to_string(), v.to_string_repr().to_string())),
+                ),
+            )
+          })
+          .collect::<Vec<_>>()
+      };
+
+      let bytes = match flat_map {
+        true => {
+          let log_dto = LogDto {
+            traces: logs_to_activities
+              .values()
+              .flat_map(|log| log.borrow().traces().iter().map(map_trace).collect::<Vec<_>>())
+              .collect(),
+          };
+
+          serde_json::to_vec(&[log_dto])
+        }
+        false => {
+          let logs_dtos = logs_to_activities
+            .values()
+            .map(|log| {
+              let log = log.borrow();
+              LogDto {
+                traces: log.traces().iter().map(map_trace).collect(),
+              }
+            })
+            .collect::<Vec<_>>();
+
+          serde_json::to_vec(logs_dtos.as_slice())
+        }
+      };
+
+      context.put_concrete(
+        BYTES_KEY.key(),
+        bytes.map_err(|e| PipelinePartExecutionError::new_raw(e.to_string()))?,
+      );
 
       Ok(())
     }

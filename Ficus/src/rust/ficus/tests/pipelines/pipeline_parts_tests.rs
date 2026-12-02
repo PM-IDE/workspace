@@ -97,7 +97,8 @@ fn get_test_parts_names() -> Vec<String> {
     "SerializeGraphProm",
     "SerializeGraphPromBytes",
     "GetGraphInfo",
-    "GetPetriNetInfo"
+    "GetPetriNetInfo",
+    "DumpActivitiesLogsJson"
   ]
 }
 
