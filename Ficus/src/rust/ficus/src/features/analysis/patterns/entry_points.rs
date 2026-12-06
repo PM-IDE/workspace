@@ -103,6 +103,7 @@ where
     &context.activities_context.patterns_context.log.borrow(),
     &activity_instances,
     &context.undef_events_handling_strategy,
+    context.add_hierarchy_level,
     &context.high_level_event_factory,
   )
 }
