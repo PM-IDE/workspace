@@ -73,10 +73,10 @@ public class CommandExecutorImpl(
 
   private void DoExecuteCommand(CollectClrEventsFromCommandContext context, Action<CollectedEvents> commandAction)
   {
-    var laucnherDto = DotnetProcessLauncherDto.CreateFrom(
-      context.CommonContext, context.CommandName, cppProcfilerLocator, binaryStackSavePathCreator);
+    var launcherDto = DotnetProcessLauncherDto.CreateFrom(
+      context.CommonContext, context.CommandName, context.WorkingDirectory, cppProcfilerLocator, binaryStackSavePathCreator);
 
-    ExecuteDotnetProcess(context, laucnherDto, context.CommandName, commandAction);
+    ExecuteDotnetProcess(context, launcherDto, context.CommandName, commandAction);
   }
 
   private void ExecuteCommandWithArgumentsList(

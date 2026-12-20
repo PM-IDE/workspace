@@ -68,6 +68,7 @@ public readonly struct DotnetProcessLauncherDto
   public static DotnetProcessLauncherDto CreateFrom(
     CollectingClrEventsCommonContext context,
     string commandName,
+    string workingDirectory,
     ICppProcfilerLocator locator,
     IBinaryStackSavePathCreator savePathCreator)
   {
@@ -77,6 +78,6 @@ public readonly struct DotnetProcessLauncherDto
       false => null
     };
 
-    return CreateInternal(context, locator, commandName, string.Empty, binStacksSavePath);
+    return CreateInternal(context, locator, commandName, workingDirectory, binStacksSavePath);
   }
 }
