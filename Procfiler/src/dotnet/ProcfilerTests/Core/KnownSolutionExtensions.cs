@@ -1,5 +1,4 @@
 using System.CommandLine;
-using System.IO.Compression;
 using Core.Collector;
 using Core.CppProcfiler;
 using Procfiler.Commands.CollectClrEvents.Context;
