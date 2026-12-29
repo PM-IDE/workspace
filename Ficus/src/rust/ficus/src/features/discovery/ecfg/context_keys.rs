@@ -20,6 +20,7 @@ pub const NODE_START_END_ACTIVITIES_TIMES: &str = "node_start_end_activities_tim
 pub const NODE_UNDERLYING_PATTERNS_INFOS: &str = "node_underlying_patterns_infos";
 pub const NODE_UNDERLYING_PATTERNS_GRAPHS_INFO: &str = "node_underlying_patterns_graphs_infos";
 pub const NODE_MULTITHREADED_FRAGMENT_LOG: &str = "node_multithreaded_fragment_log";
+pub const SUMMARIZATION: &str = "summarization";
 
 context_key! { NODE_SOFTWARE_DATA, Vec<NodeAdditionalDataContainer<SoftwareData>> }
 context_key! { NODE_CORRESPONDING_TRACE_DATA, Vec<NodeAdditionalDataContainer<CorrespondingTraceData>> }
@@ -29,6 +30,7 @@ context_key! { NODE_START_END_ACTIVITIES_TIMES, Vec<NodeAdditionalDataContainer<
 context_key! { NODE_UNDERLYING_PATTERNS_INFOS, Vec<NodeAdditionalDataContainer<UnderlyingPatternInfo>> }
 context_key! { NODE_UNDERLYING_PATTERNS_GRAPHS_INFO, Vec<NodeAdditionalDataContainer<UnderlyingPatternGraphInfo>> }
 context_key! { NODE_MULTITHREADED_FRAGMENT_LOG, Vec<NodeAdditionalDataContainer<XesEventLogImpl>> }
+context_key! { SUMMARIZATION, String }
 
 pub const EDGE_SOFTWARE_DATA: &str = "edge_software_data";
 pub const EDGE_START_END_ACTIVITIES_TIMES: &str = "edge_start_end_activities_times";

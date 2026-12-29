@@ -10,7 +10,11 @@ use crate::{
         alpha_plus_plus_nfc::alpha_plus_plus_nfc::discover_petri_net_alpha_plus_plus_nfc,
         providers::{alpha_plus_provider::AlphaPlusRelationsProviderImpl, alpha_provider::DefaultAlphaRelationsProvider},
       },
-      ecfg::{discovery_xes::discover_ecfg_from_event_log, to_petri_net::convert_ecfg_to_petri_net},
+      ecfg::{
+        context_keys::{NODE_INNER_GRAPH_KEY, SUMMARIZATION_KEY},
+        discovery_xes::discover_ecfg_from_event_log,
+        to_petri_net::convert_ecfg_to_petri_net,
+      },
       fuzzy::fuzzy_miner::discover_graph_fuzzy,
       heuristic::heuristic_miner::discover_petri_net_heuristic,
       petri_net::{
@@ -34,7 +38,10 @@ use crate::{
     pipeline_parts::PipelineParts,
     pipelines::PipelinePartFactory,
   },
-  utils::user_data::user_data::{UserData, UserDataImpl},
+  utils::{
+    graph::graph::DefaultGraph,
+    user_data::user_data::{UserData, UserDataImpl},
+  },
 };
 
 impl PipelineParts {
@@ -229,6 +236,25 @@ impl PipelineParts {
       }
       Err(err) => Err(PipelinePartExecutionError::Raw(RawPartExecutionError::new(err.to_string()))),
     }
+  });
+
+  fn summarize_ecfg_nodes(graph: &mut DefaultGraph) {
+    for node in graph.all_nodes_mut() {
+      if let Some(inner_graph) = node.user_data_mut().concrete_mut(NODE_INNER_GRAPH_KEY.key()) {
+        Self::summarize_ecfg_nodes(inner_graph);
+      }
+
+      node
+        .user_data_mut()
+        .put_concrete(SUMMARIZATION_KEY.key(), "Dummy summarization".to_owned());
+    }
+  }
+
+  pipeline_part!(summarize_ecfg, |context: &mut PipelineContext, _, _| {
+    let graph = Self::get_user_data_mut(context, &GRAPH_KEY)?;
+    Self::summarize_ecfg_nodes(graph);
+
+    Ok(())
   });
 
   pipeline_part!(convert_ecfg_to_petri_net, |context: &mut PipelineContext, _, _| {
