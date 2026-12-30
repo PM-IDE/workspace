@@ -26,7 +26,8 @@ use crate::{
   },
   pipeline_part,
   pipelines::{
-    context::PipelineContext,
+    apis::logs_summarizer::LOGS_SUMMARIZER_API_KEY,
+    context::{PipelineContext, PipelineInfrastructure},
     errors::pipeline_errors::{PipelinePartExecutionError, RawPartExecutionError},
     keys::context_keys::{
       AND_THRESHOLD_KEY, ATTRIBUTE_KEY, BINARY_FREQUENCY_SIGNIFICANCE_THRESHOLD_KEY, BYTES_KEY, DEPENDENCY_THRESHOLD_KEY,
@@ -43,8 +44,6 @@ use crate::{
     user_data::user_data::{UserData, UserDataImpl},
   },
 };
-use crate::pipelines::apis::logs_summarizer::LOGS_SUMMARIZER_API_KEY;
-use crate::pipelines::context::PipelineInfrastructure;
 
 impl PipelineParts {
   pipeline_part!(discover_petri_net_alpha, |context: &mut PipelineContext, _, _| {
@@ -252,8 +251,8 @@ impl PipelineParts {
     }
   }
 
-  pipeline_part!(summarize_ecfg, |context: &mut PipelineContext, infra: &PipelineInfrastructure, _| {
-    let graph = Self::get_user_data_mut(context, &GRAPH_KEY)?;
+  pipeline_part!(summarize_ecfg, |ctxt: &mut PipelineContext, infra: &PipelineInfrastructure, _| {
+    let graph = Self::get_user_data_mut(ctxt, &GRAPH_KEY)?;
     let _api = infra.get_api(&LOGS_SUMMARIZER_API_KEY);
 
     Self::summarize_ecfg_nodes(graph);

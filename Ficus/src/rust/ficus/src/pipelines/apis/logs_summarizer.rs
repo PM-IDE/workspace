@@ -1,6 +1,4 @@
-use crate::utils::context_key::DefaultContextKey;
-use lazy_static::lazy_static;
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::{collections::HashMap, fmt};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SummarizationStrategy {
@@ -60,21 +58,17 @@ impl fmt::Display for LogsSummarizerError {
 
 impl std::error::Error for LogsSummarizerError {}
 
-#[derive(Clone)]
-pub struct LogsSummarizerApi(pub Arc<dyn LogsSummarizerImpl>);
-
 pub trait LogsSummarizerImpl: Send + Sync {
   fn summarize(&self, request: &SummarizationRequest) -> Result<String, LogsSummarizerError>;
 }
 
-lazy_static! {
-  pub static ref LOGS_SUMMARIZER_API_KEY: DefaultContextKey<LogsSummarizerApi> = DefaultContextKey::new("logs_summarizer_api");
-}
+crate::define_api!(LogsSummarizerImpl as LogsSummarizer);
 
 #[cfg(test)]
 mod tests {
   use super::*;
   use crate::utils::user_data::user_data::{UserData, UserDataImpl};
+  use std::sync::Arc;
 
   struct TestSummarizer;
 
