@@ -1,12 +1,14 @@
 use ficus::{
-  pipelines::apis::logs_summarizer::{
-    LOGS_SUMMARIZER_API_KEY, LogsSummarizerApi, LogsSummarizerError, LogsSummarizerImpl, SummarizationRequest,
+  pipelines::{
+    apis::logs_summarizer::{LOGS_SUMMARIZER_API_KEY, LogsSummarizerApi, LogsSummarizerError, LogsSummarizerImpl, SummarizationRequest},
+    context::LogMessageHandler,
   },
   utils::user_data::user_data::{UserData, UserDataImpl},
 };
 use std::{env, sync::Arc, time::Duration};
 
 const LOGS_SUMMARIZER_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+const LOGS_SUMMARIZER_ENV: &str = "LOGS_SUMMARIZER_URL";
 
 pub struct HttpLogsSummarizer {
   endpoint: String,
@@ -53,10 +55,18 @@ impl LogsSummarizerImpl for HttpLogsSummarizer {
   }
 }
 
-pub fn create_pipeline_apis() -> UserDataImpl {
-  const LOGS_SUMMARIZER_ENV: &str = "LOGS_SUMMARIZER_URL";
+pub fn create_pipeline_apis(log_message_handler: Arc<dyn LogMessageHandler>) -> UserDataImpl {
+  let base_url = match env::var(LOGS_SUMMARIZER_ENV) {
+    Ok(base_url) => base_url,
+    Err(err) => {
+      log_message_handler
+        .handle(&format!("Warning: failed to get env var {LOGS_SUMMARIZER_ENV} with {err}"))
+        .ok();
 
-  let base_url = env::var(LOGS_SUMMARIZER_ENV).expect(&format!("{LOGS_SUMMARIZER_ENV} should be supplied"));
+      return UserDataImpl::default();
+    }
+  };
+
   let summarizer = Arc::new(HttpLogsSummarizer::new(base_url));
 
   let mut apis = UserDataImpl::default();

@@ -72,7 +72,7 @@ impl T2StreamingProcessor {
 
       match preprocessing_pipeline.to_pipeline().execute(
         &mut preprocessing_context,
-        &PipelineInfrastructure::new(None, create_pipeline_apis()),
+        &PipelineInfrastructure::new(None, create_pipeline_apis(preprocessing_pipeline.log_message_handler())),
       ) {
         Ok(_) => preprocessing_context
           .concrete(EVENT_LOG_KEY.key())

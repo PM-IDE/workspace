@@ -98,7 +98,8 @@ impl<'a> ServicePipelineExecutionContext<'a> {
 
     context_mutator(&mut pipeline_context)?;
 
-    let infra = PipelineInfrastructure::new(Some(self.log_message_handler()), create_pipeline_apis());
+    let handler = self.log_message_handler();
+    let infra = PipelineInfrastructure::new(Some(Arc::clone(&handler)), create_pipeline_apis(handler));
 
     let res = performance_cookie("executing_pipeline", &infra, &mut || {
       pipeline.execute(&mut pipeline_context, &infra)
