@@ -19,7 +19,7 @@ impl SummarizationStrategy {
 #[derive(Clone, Debug)]
 pub struct SummarizationRequest {
   pub solution_id: i64,
-  pub events: Vec<HashMap<String, String>>,
+  pub traces: Vec<Vec<HashMap<String, String>>>,
   pub name_attribute: String,
   pub time_attribute: String,
   pub strategy: SummarizationStrategy,
@@ -27,10 +27,10 @@ pub struct SummarizationRequest {
 }
 
 impl SummarizationRequest {
-  pub fn new(solution_id: i64, events: Vec<HashMap<String, String>>) -> Self {
+  pub fn new(solution_id: i64, traces: Vec<Vec<HashMap<String, String>>>) -> Self {
     Self {
       solution_id,
-      events,
+      traces,
       name_attribute: "name".to_owned(),
       time_attribute: "time".to_owned(),
       strategy: SummarizationStrategy::default(),
@@ -85,9 +85,13 @@ mod tests {
     apis.put_concrete(LOGS_SUMMARIZER_API_KEY.key(), summarizer);
 
     let summarizer = apis.concrete(LOGS_SUMMARIZER_API_KEY.key()).unwrap();
-    let request = SummarizationRequest::new(1, vec![]);
+    let request = SummarizationRequest::new(1, vec![vec![HashMap::new()]]);
 
     assert_eq!(summarizer.0.summarize(&request).unwrap(), "summary");
+    assert_eq!(request.name_attribute, "name");
+    assert_eq!(request.time_attribute, "time");
+    assert_eq!(request.strategy, SummarizationStrategy::Default);
+    assert!(!request.exclude_full_trace_view);
   }
 
   #[test]

@@ -28,7 +28,7 @@ impl LogsSummarizerImpl for HttpLogsSummarizer {
   fn summarize(&self, request: &SummarizationRequest) -> Result<String, LogsSummarizerError> {
     let payload = serde_json::json!({
       "solutionId": request.solution_id,
-      "events": &request.events,
+      "traces": &request.traces,
       "nameAttribute": &request.name_attribute,
       "timeAttribute": &request.time_attribute,
       "strategy": request.strategy.as_str(),
