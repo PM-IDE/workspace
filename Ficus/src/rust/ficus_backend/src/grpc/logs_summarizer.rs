@@ -60,6 +60,6 @@ pub fn create_pipeline_apis() -> UserDataImpl {
   let summarizer = Arc::new(HttpLogsSummarizer::new(base_url));
 
   let mut apis = UserDataImpl::default();
-  apis.put_concrete(LOGS_SUMMARIZER_API_KEY.key(), LogsSummarizerApi(summarizer));
+  apis.put_concrete(LOGS_SUMMARIZER_API_KEY.key(), LogsSummarizerApi::new(summarizer));
   apis
 }
