@@ -13,8 +13,11 @@ pub trait LogMessageHandler: Send + Sync {
   fn handle(&self, message: &str) -> Result<(), PipelinePartExecutionError>;
 }
 
+#[derive(Getters)]
 pub struct PipelineInfrastructure {
   log_message_handler: Option<Arc<dyn LogMessageHandler>>,
+  #[getset(get)]
+  apis: UserDataImpl,
 }
 
 impl PerformanceLogger<PipelinePartExecutionError> for PipelineInfrastructure {
@@ -25,8 +28,8 @@ impl PerformanceLogger<PipelinePartExecutionError> for PipelineInfrastructure {
 }
 
 impl PipelineInfrastructure {
-  pub fn new(log_message_handler: Option<Arc<dyn LogMessageHandler>>) -> Self {
-    Self { log_message_handler }
+  pub fn new(log_message_handler: Option<Arc<dyn LogMessageHandler>>, apis: UserDataImpl) -> Self {
+    Self { log_message_handler, apis }
   }
 
   pub fn log(&self, message: &str) -> Result<(), PipelinePartExecutionError> {

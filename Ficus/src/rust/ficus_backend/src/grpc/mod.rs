@@ -6,4 +6,5 @@ pub mod get_context_pipeline;
 pub mod grpc_utils;
 pub mod kafka;
 pub mod logs_handler;
+pub mod logs_summarizer;
 pub mod pipeline_executor;
