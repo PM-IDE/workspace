@@ -43,6 +43,8 @@ use crate::{
     user_data::user_data::{UserData, UserDataImpl},
   },
 };
+use crate::pipelines::apis::logs_summarizer::LOGS_SUMMARIZER_API_KEY;
+use crate::pipelines::context::PipelineInfrastructure;
 
 impl PipelineParts {
   pipeline_part!(discover_petri_net_alpha, |context: &mut PipelineContext, _, _| {
@@ -250,8 +252,10 @@ impl PipelineParts {
     }
   }
 
-  pipeline_part!(summarize_ecfg, |context: &mut PipelineContext, _, _| {
+  pipeline_part!(summarize_ecfg, |context: &mut PipelineContext, infra: &PipelineInfrastructure, _| {
     let graph = Self::get_user_data_mut(context, &GRAPH_KEY)?;
+    let _api = infra.get_api(&LOGS_SUMMARIZER_API_KEY);
+
     Self::summarize_ecfg_nodes(graph);
 
     Ok(())

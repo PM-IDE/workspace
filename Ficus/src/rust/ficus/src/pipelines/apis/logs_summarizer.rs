@@ -60,12 +60,15 @@ impl fmt::Display for LogsSummarizerError {
 
 impl std::error::Error for LogsSummarizerError {}
 
-pub trait LogsSummarizer: Send + Sync {
+#[derive(Clone)]
+pub struct LogsSummarizerApi(pub Arc<dyn LogsSummarizerImpl>);
+
+pub trait LogsSummarizerImpl: Send + Sync {
   fn summarize(&self, request: &SummarizationRequest) -> Result<String, LogsSummarizerError>;
 }
 
 lazy_static! {
-  pub static ref LOGS_SUMMARIZER_API_KEY: DefaultContextKey<Arc<dyn LogsSummarizer>> = DefaultContextKey::new("logs_summarizer_api");
+  pub static ref LOGS_SUMMARIZER_API_KEY: DefaultContextKey<LogsSummarizerApi> = DefaultContextKey::new("logs_summarizer_api");
 }
 
 #[cfg(test)]
@@ -75,7 +78,7 @@ mod tests {
 
   struct TestSummarizer;
 
-  impl LogsSummarizer for TestSummarizer {
+  impl LogsSummarizerImpl for TestSummarizer {
     fn summarize(&self, _: &SummarizationRequest) -> Result<String, LogsSummarizerError> {
       Ok("summary".to_owned())
     }
@@ -83,14 +86,14 @@ mod tests {
 
   #[test]
   fn logs_summarizer_can_be_retrieved_from_api_registry() {
-    let summarizer: Arc<dyn LogsSummarizer> = Arc::new(TestSummarizer);
+    let summarizer = LogsSummarizerApi(Arc::new(TestSummarizer));
     let mut apis = UserDataImpl::default();
     apis.put_concrete(LOGS_SUMMARIZER_API_KEY.key(), summarizer);
 
     let summarizer = apis.concrete(LOGS_SUMMARIZER_API_KEY.key()).unwrap();
     let request = SummarizationRequest::new(1, vec![]);
 
-    assert_eq!(summarizer.summarize(&request).unwrap(), "summary");
+    assert_eq!(summarizer.0.summarize(&request).unwrap(), "summary");
   }
 
   #[test]

@@ -1,5 +1,7 @@
 use ficus::{
-  pipelines::apis::logs_summarizer::{LOGS_SUMMARIZER_API_KEY, LogsSummarizer, LogsSummarizerError, SummarizationRequest},
+  pipelines::apis::logs_summarizer::{
+    LOGS_SUMMARIZER_API_KEY, LogsSummarizerApi, LogsSummarizerError, LogsSummarizerImpl, SummarizationRequest,
+  },
   utils::user_data::user_data::{UserData, UserDataImpl},
 };
 use std::{env, sync::Arc, time::Duration};
@@ -20,7 +22,7 @@ impl HttpLogsSummarizer {
   }
 }
 
-impl LogsSummarizer for HttpLogsSummarizer {
+impl LogsSummarizerImpl for HttpLogsSummarizer {
   fn summarize(&self, request: &SummarizationRequest) -> Result<String, LogsSummarizerError> {
     let payload = serde_json::json!({
       "solutionId": request.solution_id,
@@ -58,6 +60,6 @@ pub fn create_pipeline_apis() -> UserDataImpl {
   let summarizer = Arc::new(HttpLogsSummarizer::new(base_url));
 
   let mut apis = UserDataImpl::default();
-  apis.put_concrete(LOGS_SUMMARIZER_API_KEY.key(), summarizer);
+  apis.put_concrete(LOGS_SUMMARIZER_API_KEY.key(), LogsSummarizerApi(summarizer));
   apis
 }
