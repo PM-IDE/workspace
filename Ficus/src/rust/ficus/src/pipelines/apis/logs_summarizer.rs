@@ -18,7 +18,7 @@ impl SummarizationStrategy {
 
 #[derive(Clone, Debug)]
 pub struct SummarizationRequest {
-  pub solution_id: i64,
+  pub solution_id: usize,
   pub traces: Vec<Vec<HashMap<String, String>>>,
   pub name_attribute: String,
   pub time_attribute: String,
@@ -27,7 +27,7 @@ pub struct SummarizationRequest {
 }
 
 impl SummarizationRequest {
-  pub fn new(solution_id: i64, traces: Vec<Vec<HashMap<String, String>>>) -> Self {
+  pub fn new(solution_id: usize, traces: Vec<Vec<HashMap<String, String>>>) -> Self {
     Self {
       solution_id,
       traces,

@@ -144,6 +144,7 @@ pub const OCEL_ANNOTATION: &str = "ocel_annotation";
 pub const GRAPH_INFO: &str = "graph_info";
 pub const PETRI_NET_INFO: &str = "petri_net_info";
 pub const FLAT_MAP: &str = "flat_map";
+pub const SOLUTION_ID: &str = "solution_id";
 
 #[macro_export]
 macro_rules! context_key {
@@ -257,6 +258,7 @@ context_key! { OCEL_ANNOTATION, OcelAnnotation }
 context_key! { GRAPH_INFO, GraphInfo }
 context_key! { PETRI_NET_INFO, PetriNetInfo }
 context_key! { FLAT_MAP, bool }
+context_key! { SOLUTION_ID, u32 }
 
 pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
   match name {
@@ -354,6 +356,7 @@ pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
     GRAPH_INFO => Some(GRAPH_INFO_KEY.deref() as &dyn ContextKey),
     PETRI_NET_INFO => Some(PETRI_NET_INFO_KEY.deref() as &dyn ContextKey),
     FLAT_MAP => Some(FLAT_MAP_KEY.deref() as &dyn ContextKey),
+    SOLUTION_ID => Some(SOLUTION_ID_KEY.deref() as &dyn ContextKey),
     _ => None,
   }
 }

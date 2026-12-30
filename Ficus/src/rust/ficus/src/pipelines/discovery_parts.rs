@@ -1,4 +1,5 @@
 use crate::{
+  event_log::core::event::event::Event,
   features::{
     analysis::{
       directly_follows_graph::{construct_dfg, construct_dfg_by_attribute},
@@ -11,7 +12,7 @@ use crate::{
         providers::{alpha_plus_provider::AlphaPlusRelationsProviderImpl, alpha_provider::DefaultAlphaRelationsProvider},
       },
       ecfg::{
-        context_keys::{NODE_INNER_GRAPH_KEY, SUMMARIZATION_KEY},
+        context_keys::{NODE_INNER_GRAPH_KEY, NODE_UNDERLYING_PATTERNS_INFOS_KEY, SUMMARIZATION_KEY},
         discovery_xes::discover_ecfg_from_event_log,
         to_petri_net::convert_ecfg_to_petri_net,
       },
@@ -26,7 +27,7 @@ use crate::{
   },
   pipeline_part,
   pipelines::{
-    apis::logs_summarizer::LOGS_SUMMARIZER_API_KEY,
+    apis::logs_summarizer::{LOGS_SUMMARIZER_API_KEY, LogsSummarizerApi, LogsSummarizerImpl, SummarizationRequest},
     context::{PipelineContext, PipelineInfrastructure},
     errors::pipeline_errors::{PipelinePartExecutionError, RawPartExecutionError},
     keys::context_keys::{
@@ -34,7 +35,7 @@ use crate::{
       EDGE_CUTOFF_THRESHOLD_KEY, EVENT_LOG_INFO_KEY, EVENT_LOG_KEY, GRAPH_KEY, LOOP_LENGTH_TWO_THRESHOLD_KEY,
       MERGE_SEQUENCES_OF_EVENTS_KEY, NODE_CUTOFF_THRESHOLD_KEY, PATH_KEY, PETRI_NET_KEY, PNML_USE_NAMES_AS_IDS_KEY,
       POSITIVE_OBSERVATIONS_THRESHOLD_KEY, PRESERVE_THRESHOLD_KEY, RATIO_THRESHOLD_KEY, RELATIVE_TO_BEST_THRESHOLD_KEY,
-      ROOT_SEQUENCE_KIND_KEY, THREAD_ATTRIBUTE_KEY, UNARY_FREQUENCY_THRESHOLD_KEY, UTILITY_RATE_KEY,
+      ROOT_SEQUENCE_KIND_KEY, SOLUTION_ID_KEY, THREAD_ATTRIBUTE_KEY, UNARY_FREQUENCY_THRESHOLD_KEY, UTILITY_RATE_KEY,
     },
     pipeline_parts::PipelineParts,
     pipelines::PipelinePartFactory,
@@ -44,6 +45,7 @@ use crate::{
     user_data::user_data::{UserData, UserDataImpl},
   },
 };
+use std::collections::HashMap;
 
 impl PipelineParts {
   pipeline_part!(discover_petri_net_alpha, |context: &mut PipelineContext, _, _| {
@@ -239,23 +241,66 @@ impl PipelineParts {
     }
   });
 
-  fn summarize_ecfg_nodes(graph: &mut DefaultGraph) {
+  fn summarize_ecfg_nodes(
+    graph: &mut DefaultGraph,
+    summarizer: &LogsSummarizerApi,
+    solution_id: usize,
+  ) -> Result<(), PipelinePartExecutionError> {
     for node in graph.all_nodes_mut() {
       if let Some(inner_graph) = node.user_data_mut().concrete_mut(NODE_INNER_GRAPH_KEY.key()) {
-        Self::summarize_ecfg_nodes(inner_graph);
+        Self::summarize_ecfg_nodes(inner_graph, summarizer, solution_id)?;
       }
 
-      node
-        .user_data_mut()
-        .put_concrete(SUMMARIZATION_KEY.key(), "Dummy summarization".to_owned());
+      if let Some(patterns) = node.user_data().concrete(NODE_UNDERLYING_PATTERNS_INFOS_KEY.key()) {
+        let traces = patterns
+          .iter()
+          .filter_map(|pattern| match pattern.value().underlying_sequence().as_slice() {
+            [] => None,
+            events => Some(
+              events
+                .iter()
+                .map(|event| {
+                  let event = event.borrow();
+                  let mut attributes = event
+                    .ordered_payload()
+                    .into_iter()
+                    .map(|(key, value)| (key.to_string(), value.to_string_repr().to_string()))
+                    .collect::<HashMap<_, _>>();
+
+                  attributes.insert("name".to_owned(), event.name().to_owned());
+                  attributes.insert("time".to_owned(), event.timestamp().to_rfc3339());
+
+                  attributes
+                })
+                .collect(),
+            ),
+          })
+          .collect::<Vec<_>>();
+
+        if !traces.is_empty() {
+          let summary = summarizer
+            .summarize(&SummarizationRequest::new(solution_id, traces))
+            .map_err(|error| PipelinePartExecutionError::new_raw(error.to_string()))?;
+
+          node.user_data_mut().put_concrete(SUMMARIZATION_KEY.key(), summary);
+        }
+      }
     }
+
+    Ok(())
   }
 
-  pipeline_part!(summarize_ecfg, |ctxt: &mut PipelineContext, infra: &PipelineInfrastructure, _| {
+  pipeline_part!(summarize_ecfg, |ctxt: &mut PipelineContext,
+                                  infra: &PipelineInfrastructure,
+                                  config: &UserDataImpl| {
     let graph = Self::get_user_data_mut(ctxt, &GRAPH_KEY)?;
-    let _api = infra.get_api(&LOGS_SUMMARIZER_API_KEY);
+    let solution_id = *Self::get_user_data(config, &SOLUTION_ID_KEY)?;
 
-    Self::summarize_ecfg_nodes(graph);
+    let api = infra
+      .get_api(&LOGS_SUMMARIZER_API_KEY)
+      .map_err(|error| -> PipelinePartExecutionError { error.into() })?;
+
+    Self::summarize_ecfg_nodes(graph, api, solution_id as usize)?;
 
     Ok(())
   });
