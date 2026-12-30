@@ -1,4 +1,4 @@
-FROM rust:1.103.0 as build
+FROM rust:1.101.0 as build
 
 RUN apt update -y && apt upgrade -y
 RUN apt-get update -y
