@@ -1,5 +1,5 @@
 use ficus::{
-  pipelines::apis::{LOGS_SUMMARIZER_API_KEY, LogsSummarizer, LogsSummarizerError, SummarizationRequest},
+  pipelines::apis::logs_summarizer::{LOGS_SUMMARIZER_API_KEY, LogsSummarizer, LogsSummarizerError, SummarizationRequest},
   utils::user_data::user_data::{UserData, UserDataImpl},
 };
 use std::{env, sync::Arc, time::Duration};
