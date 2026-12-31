@@ -263,6 +263,19 @@ class DiscoverECFG(PipelinePart):
 
     return GrpcPipelinePartBase(defaultPart=create_default_pipeline_part(const_discover_ecfg, config))
 
+
+class SummarizeECFG(PipelinePart):
+  def __init__(self, solution_id: int):
+    super().__init__()
+    self.solution_id = solution_id
+
+  def to_grpc_part(self) -> GrpcPipelinePartBase:
+    config = GrpcPipelinePartConfiguration()
+    append_uint32_value(config, const_solution_id, self.solution_id)
+
+    return GrpcPipelinePartBase(defaultPart=create_default_pipeline_part(const_summarize_ecfg, config))
+
+
 class ConvertECFGToPetriNet(PipelinePart):
   def to_grpc_part(self) -> GrpcPipelinePartBase:
     return GrpcPipelinePartBase(defaultPart=create_default_pipeline_part(const_convert_ecfg_to_petri_net))
