@@ -77,9 +77,10 @@ use ficus::{
     keys::context_keys::{
       BYTES_KEY, COLORS_EVENT_LOG_KEY, EVENT_LOG_INFO_KEY, EVENT_LOG_KEY, GRAPH_INFO_KEY, GRAPH_KEY, GRAPH_TIME_ANNOTATION_KEY,
       HASHES_EVENT_LOG_KEY, LABELED_LOG_TRACES_DATASET_KEY, LABELED_TRACES_ACTIVITIES_DATASET_KEY, LOG_THREADS_DIAGRAM_KEY,
-      LOG_TRACES_DATASET_KEY, NAMES_EVENT_LOG_KEY, OCEL_ANNOTATION_KEY, PATH_KEY, PATTERNS_KEY, PETRI_NET_COUNT_ANNOTATION_KEY,
-      PETRI_NET_FREQUENCY_ANNOTATION_KEY, PETRI_NET_INFO_KEY, PETRI_NET_KEY, PETRI_NET_TRACE_FREQUENCY_ANNOTATION_KEY, REPEAT_SETS_KEY,
-      SOFTWARE_DATA_EXTRACTION_CONFIG_KEY, TRACES_ACTIVITIES_DATASET_KEY,
+      LOG_TRACES_DATASET_KEY, NAMES_EVENT_LOG_KEY, OCEL_ANNOTATION_KEY, OUTPUT_STRING_KEY, PATH_KEY, PATTERNS_KEY,
+      PETRI_NET_COUNT_ANNOTATION_KEY, PETRI_NET_FREQUENCY_ANNOTATION_KEY, PETRI_NET_INFO_KEY, PETRI_NET_KEY,
+      PETRI_NET_TRACE_FREQUENCY_ANNOTATION_KEY, REPEAT_SETS_KEY, SOFTWARE_DATA_EXTRACTION_CONFIG_KEY, SUMMARIZATION_KEY,
+      TRACES_ACTIVITIES_DATASET_KEY,
     },
     multithreading::FeatureCountKindDto,
     patterns_parts::PatternsKindDto,
@@ -267,6 +268,10 @@ fn put_names_log_to_context(key: &dyn Key, grpc_log: &GrpcNamesEventLogContextVa
 
 pub fn convert_to_grpc_context_value(key: &dyn ContextKey, value: &dyn Any) -> Option<GrpcContextValue> {
   if PATH_KEY.eq_other(key) {
+    try_convert_to_string_context_value(value)
+  } else if OUTPUT_STRING_KEY.eq_other(key) {
+    try_convert_to_string_context_value(value)
+  } else if SUMMARIZATION_KEY.eq_other(key) {
     try_convert_to_string_context_value(value)
   } else if HASHES_EVENT_LOG_KEY.eq_other(key) {
     try_convert_to_hashes_event_log(value)

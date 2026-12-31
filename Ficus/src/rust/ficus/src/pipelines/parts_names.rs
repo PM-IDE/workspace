@@ -57,6 +57,7 @@ impl PipelineParts {
   pub const ABSTRACT_TIMELINE_DIAGRAM: &'static str = "AbstractTimelineDiagram";
   pub const DISCOVER_ECFG: &'static str = "DiscoverECFG";
   pub const SUMMARIZE_ECFG: &'static str = "SummarizeECFG";
+  pub const SUMMARIZE_EVENT_LOG: &'static str = "SummarizeEventLog";
   pub const DISCOVER_LOOPS_STRICT: &'static str = "DiscoverLoopsStrict";
   pub const DISCOVER_TRACES_TIMELINE_DIAGRAM: &'static str = "DiscoverTracesTimelineDiagram";
   pub const CONVERT_ECFG_TO_PETRI_NET: &'static str = "ConvertECFGToPetriNet";

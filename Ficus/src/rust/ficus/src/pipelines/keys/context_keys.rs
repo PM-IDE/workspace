@@ -145,6 +145,7 @@ pub const GRAPH_INFO: &str = "graph_info";
 pub const PETRI_NET_INFO: &str = "petri_net_info";
 pub const FLAT_MAP: &str = "flat_map";
 pub const SOLUTION_ID: &str = "solution_id";
+pub const SUMMARIZATION: &str = "summarization";
 
 #[macro_export]
 macro_rules! context_key {
@@ -259,6 +260,7 @@ context_key! { GRAPH_INFO, GraphInfo }
 context_key! { PETRI_NET_INFO, PetriNetInfo }
 context_key! { FLAT_MAP, bool }
 context_key! { SOLUTION_ID, u32 }
+context_key! { SUMMARIZATION, Arc<str> }
 
 pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
   match name {
@@ -270,6 +272,7 @@ pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
     REGEX => Some(REGEX_KEY.deref() as &dyn ContextKey),
     PATTERNS_DISCOVERY_STRATEGY => Some(PATTERNS_DISCOVERY_STRATEGY_KEY.deref() as &dyn ContextKey),
     OUTPUT_STRING => Some(OUTPUT_STRING_KEY.deref() as &dyn ContextKey),
+    SUMMARIZATION => Some(SUMMARIZATION_KEY.deref() as &dyn ContextKey),
     EVENT_LOG_INFO => Some(EVENT_LOG_INFO_KEY.deref() as &dyn ContextKey),
     UNDERLYING_EVENTS_COUNT => Some(UNDERLYING_EVENTS_COUNT_KEY.deref() as &dyn ContextKey),
     EVENTS_COUNT => Some(EVENTS_COUNT_KEY.deref() as &dyn ContextKey),

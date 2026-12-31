@@ -1,3 +1,5 @@
+from typing import Callable, Optional
+
 from .entry_points.default_pipeline import *
 from .models.pipelines_and_context_pb2 import *
 from .data_models import RootSequenceKind
@@ -274,6 +276,28 @@ class SummarizeECFG(PipelinePart):
     append_uint32_value(config, const_solution_id, self.solution_id)
 
     return GrpcPipelinePartBase(defaultPart=create_default_pipeline_part(const_summarize_ecfg, config))
+
+
+class SummarizeEventLog(PipelinePartWithCallback):
+  def __init__(self, solution_id: int):
+    super().__init__()
+    self.solution_id = solution_id
+
+  def to_grpc_part(self) -> GrpcPipelinePartBase:
+    config = GrpcPipelinePartConfiguration()
+    append_uint32_value(config, const_solution_id, self.solution_id)
+    part = create_complex_get_context_part(
+      self.uuid,
+      self.__class__.__name__,
+      [const_summarization],
+      const_summarize_event_log,
+      config
+    )
+
+    return GrpcPipelinePartBase(complexContextRequestPart=part)
+
+  def execute_callback(self, values: dict[str, GrpcContextValue]):
+    print(values[const_summarization].string)
 
 
 class ConvertECFGToPetriNet(PipelinePart):

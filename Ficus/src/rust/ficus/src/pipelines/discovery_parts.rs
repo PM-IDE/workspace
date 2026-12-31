@@ -1,5 +1,8 @@
 use crate::{
-  event_log::core::event::event::Event,
+  event_log::{
+    core::{event::event::Event, event_log::EventLog, trace::trace::Trace},
+    xes::xes_event::XesEventImpl,
+  },
   features::{
     analysis::{
       directly_follows_graph::{construct_dfg, construct_dfg_by_attribute},
@@ -12,7 +15,7 @@ use crate::{
         providers::{alpha_plus_provider::AlphaPlusRelationsProviderImpl, alpha_provider::DefaultAlphaRelationsProvider},
       },
       ecfg::{
-        context_keys::{NODE_INNER_GRAPH_KEY, NODE_UNDERLYING_PATTERNS_INFOS_KEY, SUMMARIZATION_KEY},
+        context_keys::{NODE_INNER_GRAPH_KEY, NODE_UNDERLYING_PATTERNS_INFOS_KEY},
         discovery_xes::discover_ecfg_from_event_log,
         to_petri_net::convert_ecfg_to_petri_net,
       },
@@ -35,7 +38,7 @@ use crate::{
       EDGE_CUTOFF_THRESHOLD_KEY, EVENT_LOG_INFO_KEY, EVENT_LOG_KEY, GRAPH_KEY, LOOP_LENGTH_TWO_THRESHOLD_KEY,
       MERGE_SEQUENCES_OF_EVENTS_KEY, NODE_CUTOFF_THRESHOLD_KEY, PATH_KEY, PETRI_NET_KEY, PNML_USE_NAMES_AS_IDS_KEY,
       POSITIVE_OBSERVATIONS_THRESHOLD_KEY, PRESERVE_THRESHOLD_KEY, RATIO_THRESHOLD_KEY, RELATIVE_TO_BEST_THRESHOLD_KEY,
-      ROOT_SEQUENCE_KIND_KEY, SOLUTION_ID_KEY, THREAD_ATTRIBUTE_KEY, UNARY_FREQUENCY_THRESHOLD_KEY, UTILITY_RATE_KEY,
+      ROOT_SEQUENCE_KIND_KEY, SOLUTION_ID_KEY, SUMMARIZATION_KEY, THREAD_ATTRIBUTE_KEY, UNARY_FREQUENCY_THRESHOLD_KEY, UTILITY_RATE_KEY,
     },
     pipeline_parts::PipelineParts,
     pipelines::PipelinePartFactory,
@@ -45,7 +48,7 @@ use crate::{
     user_data::user_data::{UserData, UserDataImpl},
   },
 };
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 
 impl PipelineParts {
   pipeline_part!(discover_petri_net_alpha, |context: &mut PipelineContext, _, _| {
@@ -241,6 +244,59 @@ impl PipelineParts {
     }
   });
 
+  pipeline_part!(summarize_event_log, |context: &mut PipelineContext,
+                                       infra: &PipelineInfrastructure,
+                                       config: &UserDataImpl| {
+    let event_log = Self::get_user_data(context, &EVENT_LOG_KEY)?;
+    let solution_id = *Self::get_user_data(config, &SOLUTION_ID_KEY)?;
+
+    let summarizer = infra
+      .get_api(&LOGS_SUMMARIZER_API_KEY)
+      .map_err(|error| -> PipelinePartExecutionError { error.into() })?;
+
+    let traces = event_log
+      .traces()
+      .iter()
+      .filter_map(|trace| {
+        let trace = trace.borrow();
+        (!trace.events().is_empty()).then(|| {
+          trace
+            .events()
+            .iter()
+            .map(|event| Self::event_to_summarization_attributes(&event.borrow()))
+            .collect::<Vec<_>>()
+        })
+      })
+      .collect::<Vec<_>>();
+
+    if traces.is_empty() {
+      return Err(PipelinePartExecutionError::new_raw(
+        "Event log contains no non-empty traces to summarize",
+      ));
+    }
+
+    let summary = summarizer
+      .summarize(&SummarizationRequest::new(solution_id as usize, traces))
+      .map_err(|error| PipelinePartExecutionError::new_raw(error.to_string()))?;
+
+    context.put_concrete(SUMMARIZATION_KEY.key(), Arc::<str>::from(summary));
+
+    Ok(())
+  });
+
+  fn event_to_summarization_attributes(event: &XesEventImpl) -> HashMap<Arc<str>, Arc<str>> {
+    let mut attributes = event
+      .ordered_payload()
+      .into_iter()
+      .map(|(key, value)| (Arc::clone(key), value.to_string_repr()))
+      .collect::<HashMap<_, _>>();
+
+    attributes.insert(Arc::from("name"), Arc::clone(event.name_pointer()));
+    attributes.insert(Arc::from("time"), Arc::from(event.timestamp().to_rfc3339()));
+
+    attributes
+  }
+
   fn summarize_ecfg_nodes(
     graph: &mut DefaultGraph,
     summarizer: &LogsSummarizerApi,
@@ -259,19 +315,7 @@ impl PipelineParts {
             events => Some(
               events
                 .iter()
-                .map(|event| {
-                  let event = event.borrow();
-                  let mut attributes = event
-                    .ordered_payload()
-                    .into_iter()
-                    .map(|(key, value)| (key.to_string(), value.to_string_repr().to_string()))
-                    .collect::<HashMap<_, _>>();
-
-                  attributes.insert("name".to_owned(), event.name().to_owned());
-                  attributes.insert("time".to_owned(), event.timestamp().to_rfc3339());
-
-                  attributes
-                })
+                .map(|event| Self::event_to_summarization_attributes(&*event.borrow()))
                 .collect(),
             ),
           })
@@ -282,7 +326,9 @@ impl PipelineParts {
             .summarize(&SummarizationRequest::new(solution_id, traces))
             .map_err(|error| PipelinePartExecutionError::new_raw(error.to_string()))?;
 
-          node.user_data_mut().put_concrete(SUMMARIZATION_KEY.key(), summary);
+          node
+            .user_data_mut()
+            .put_concrete(SUMMARIZATION_KEY.key(), Arc::<str>::from(summary));
         }
       }
     }

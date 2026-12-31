@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fmt};
+use std::{collections::HashMap, fmt, sync::Arc};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SummarizationStrategy {
@@ -19,20 +19,20 @@ impl SummarizationStrategy {
 #[derive(Clone, Debug)]
 pub struct SummarizationRequest {
   pub solution_id: usize,
-  pub traces: Vec<Vec<HashMap<String, String>>>,
-  pub name_attribute: String,
-  pub time_attribute: String,
+  pub traces: Vec<Vec<HashMap<Arc<str>, Arc<str>>>>,
+  pub name_attribute: &'static str,
+  pub time_attribute: &'static str,
   pub strategy: SummarizationStrategy,
   pub exclude_full_trace_view: bool,
 }
 
 impl SummarizationRequest {
-  pub fn new(solution_id: usize, traces: Vec<Vec<HashMap<String, String>>>) -> Self {
+  pub fn new(solution_id: usize, traces: Vec<Vec<HashMap<Arc<str>, Arc<str>>>>) -> Self {
     Self {
       solution_id,
       traces,
-      name_attribute: "name".to_owned(),
-      time_attribute: "time".to_owned(),
+      name_attribute: "name",
+      time_attribute: "time",
       strategy: SummarizationStrategy::default(),
       exclude_full_trace_view: false,
     }

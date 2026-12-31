@@ -78,6 +78,7 @@ fn get_test_parts_names() -> Vec<String> {
     "ClusterizeLogTracesDbscanGridSearch",
     "DiscoverECFG",
     "SummarizeECFG",
+    "SummarizeEventLog",
     "DiscoverLoopsStrict",
     "DiscoverTracesTimelineDiagram",
     "PrepareSoftwareEventLog",
