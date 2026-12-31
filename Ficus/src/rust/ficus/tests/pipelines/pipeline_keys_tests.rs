@@ -1,4 +1,7 @@
-use std::collections::{HashMap, HashSet};
+use std::{
+  collections::{HashMap, HashSet},
+  sync::Arc,
+};
 
 use bxes::models::system_models::SystemMetadata;
 
@@ -56,6 +59,7 @@ fn test_event_log_all_concrete_keys() {
     assert_existence::<String>(&REGEX, &mut used);
     assert_existence::<PatternsDiscoveryStrategy>(&PATTERNS_DISCOVERY_STRATEGY, &mut used);
     assert_existence::<String>(&OUTPUT_STRING, &mut used);
+    assert_existence::<Arc<str>>(&SUMMARIZATION, &mut used);
     assert_existence::<OfflineEventLogInfo>(&EVENT_LOG_INFO, &mut used);
     assert_existence::<usize>(&UNDERLYING_EVENTS_COUNT, &mut used);
     assert_existence::<u32>(&EVENTS_COUNT, &mut used);
@@ -141,6 +145,7 @@ fn test_event_log_all_concrete_keys() {
     assert_existence::<OcelAnnotationCreationError>(&OCEL_ANNOTATION, &mut used);
     assert_existence::<GraphInfo>(&GRAPH_INFO, &mut used);
     assert_existence::<PetriNetInfo>(&PETRI_NET_INFO, &mut used);
+    assert_existence::<bool>(FLAT_MAP, &mut used);
 
     assert_eq!(used.len(), get_all_keys_names().len())
 }
@@ -165,6 +170,7 @@ fn get_all_keys_names() -> Vec<String> {
         "regex",
         "patterns_discovery_strategy",
         "output_string",
+        "summarization",
         "event_log_info",
         "underlying_events_count",
         "events_count",
@@ -248,7 +254,8 @@ fn get_all_keys_names() -> Vec<String> {
         "merge_sequences_of_events",
         "ocel_annotation",
         "graph_info",
-        "petri_net_info"
+        "petri_net_info",
+        "flat_map"
     ]
 }
 
@@ -274,6 +281,7 @@ fn test_equivalence_of_keys() {
     assert_keys_equivalence::<ColorsHolder>(&COLORS_HOLDER, &mut used);
     assert_keys_equivalence::<PatternsDiscoveryStrategy>(&PATTERNS_DISCOVERY_STRATEGY, &mut used);
     assert_keys_equivalence::<String>(&OUTPUT_STRING, &mut used);
+    assert_keys_equivalence::<Arc<str>>(&SUMMARIZATION, &mut used);
     assert_keys_equivalence::<OfflineEventLogInfo>(&EVENT_LOG_INFO, &mut used);
     assert_keys_equivalence::<usize>(&UNDERLYING_EVENTS_COUNT, &mut used);
     assert_keys_equivalence::<u32>(&EVENTS_COUNT, &mut used);
@@ -357,6 +365,7 @@ fn test_equivalence_of_keys() {
     assert_keys_equivalence::<bool>(&OCEL_ANNOTATION, &mut used);
     assert_keys_equivalence::<GraphInfo>(&GRAPH_INFO, &mut used);
     assert_keys_equivalence::<PetriNetInfo>(&PETRI_NET_INFO, &mut used);
+    assert_keys_equivalence::<bool>(FLAT_MAP, &mut used);
 
     assert_eq!(used.len(), get_all_keys_names().len())
 }

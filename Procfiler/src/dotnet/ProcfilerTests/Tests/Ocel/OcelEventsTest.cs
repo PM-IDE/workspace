@@ -1,6 +1,5 @@
 ﻿using System.Text.Json;
 using Procfiler.Core.Collector;
-using Procfiler.Core.EventRecord.EventsCollection;
 using ProcfilerTests.Core;
 using TestsUtil;
 

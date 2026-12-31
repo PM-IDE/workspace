@@ -10,10 +10,7 @@ use crate::{
   },
   utils::sets::one_set::OneSet,
 };
-use std::{
-  collections::{HashMap, HashSet},
-  sync::Arc,
-};
+use std::collections::{HashMap, HashSet};
 
 pub fn discover_petri_net_heuristic(
   info: &dyn EventLogInfo,

@@ -4,10 +4,10 @@ use crate::{
     xes::xes_event_log::XesEventLogImpl,
   },
   features::analysis::log_info::event_log_info::EventLogInfo,
-  utils::graph::graph::{DefaultGraph, Graph, NodesConnectionData},
+  utils::graph::graph::{DefaultGraph, NodesConnectionData},
 };
 use log::warn;
-use std::{collections::HashMap, rc::Rc, sync::Arc};
+use std::{collections::HashMap, sync::Arc};
 
 pub fn construct_dfg(info: &dyn EventLogInfo) -> DefaultGraph {
   let mut graph: DefaultGraph = Default::default();

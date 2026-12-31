@@ -1,4 +1,4 @@
-FROM rust:1.93.0 as build
+FROM rust:1.101.0 as build
 
 RUN apt update -y && apt upgrade -y
 RUN apt-get update -y
@@ -12,7 +12,7 @@ COPY ./Ficus/src/rust/ ./pmide/ficus/src/rust/
 COPY ./Ficus/protos/ ./pmide/ficus/protos/
 COPY ./bxes/ ./pmide/bxes/
 
-RUN cargo build --manifest-path /pmide/ficus/src/rust/Cargo.toml --release
+RUN cargo +nightly build --manifest-path /pmide/ficus/src/rust/Cargo.toml --release
 
 FROM gcr.io/distroless/cc as run
 EXPOSE 8080

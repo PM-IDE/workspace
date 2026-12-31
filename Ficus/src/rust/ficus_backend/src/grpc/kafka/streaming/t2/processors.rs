@@ -5,6 +5,7 @@ use crate::{
       models::{KafkaTraceProcessingError, XesFromBxesKafkaTraceCreatingError},
       streaming::{processors::KafkaTraceProcessingContext, t2::dfg_data_structures::DfgDataStructures},
     },
+    logs_summarizer::create_pipeline_apis,
     pipeline_executor::ServicePipelineExecutionContext,
   },
 };
@@ -69,10 +70,10 @@ impl T2StreamingProcessor {
         context.execution_dto.events_handler.clone(),
       );
 
-      match preprocessing_pipeline
-        .to_pipeline()
-        .execute(&mut preprocessing_context, &PipelineInfrastructure::new(None))
-      {
+      match preprocessing_pipeline.to_pipeline().execute(
+        &mut preprocessing_context,
+        &PipelineInfrastructure::new(None, create_pipeline_apis(preprocessing_pipeline.log_message_handler())),
+      ) {
         Ok(_) => preprocessing_context
           .concrete(EVENT_LOG_KEY.key())
           .expect("Must be present")

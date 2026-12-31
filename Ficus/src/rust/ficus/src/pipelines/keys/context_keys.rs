@@ -143,6 +143,9 @@ pub const PUT_NOISE_EVENTS_IN_ONE_CLUSTER: &str = "put_noise_events_in_one_clust
 pub const OCEL_ANNOTATION: &str = "ocel_annotation";
 pub const GRAPH_INFO: &str = "graph_info";
 pub const PETRI_NET_INFO: &str = "petri_net_info";
+pub const FLAT_MAP: &str = "flat_map";
+pub const SOLUTION_ID: &str = "solution_id";
+pub const SUMMARIZATION: &str = "summarization";
 
 #[macro_export]
 macro_rules! context_key {
@@ -255,6 +258,9 @@ context_key! { PUT_NOISE_EVENTS_IN_ONE_CLUSTER, bool }
 context_key! { OCEL_ANNOTATION, OcelAnnotation }
 context_key! { GRAPH_INFO, GraphInfo }
 context_key! { PETRI_NET_INFO, PetriNetInfo }
+context_key! { FLAT_MAP, bool }
+context_key! { SOLUTION_ID, u32 }
+context_key! { SUMMARIZATION, Arc<str> }
 
 pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
   match name {
@@ -266,6 +272,7 @@ pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
     REGEX => Some(REGEX_KEY.deref() as &dyn ContextKey),
     PATTERNS_DISCOVERY_STRATEGY => Some(PATTERNS_DISCOVERY_STRATEGY_KEY.deref() as &dyn ContextKey),
     OUTPUT_STRING => Some(OUTPUT_STRING_KEY.deref() as &dyn ContextKey),
+    SUMMARIZATION => Some(SUMMARIZATION_KEY.deref() as &dyn ContextKey),
     EVENT_LOG_INFO => Some(EVENT_LOG_INFO_KEY.deref() as &dyn ContextKey),
     UNDERLYING_EVENTS_COUNT => Some(UNDERLYING_EVENTS_COUNT_KEY.deref() as &dyn ContextKey),
     EVENTS_COUNT => Some(EVENTS_COUNT_KEY.deref() as &dyn ContextKey),
@@ -351,6 +358,8 @@ pub fn find_context_key(name: &str) -> Option<&dyn ContextKey> {
     OCEL_ANNOTATION => Some(OCEL_ANNOTATION_KEY.deref() as &dyn ContextKey),
     GRAPH_INFO => Some(GRAPH_INFO_KEY.deref() as &dyn ContextKey),
     PETRI_NET_INFO => Some(PETRI_NET_INFO_KEY.deref() as &dyn ContextKey),
+    FLAT_MAP => Some(FLAT_MAP_KEY.deref() as &dyn ContextKey),
+    SOLUTION_ID => Some(SOLUTION_ID_KEY.deref() as &dyn ContextKey),
     _ => None,
   }
 }

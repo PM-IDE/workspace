@@ -60,10 +60,8 @@ pub fn serialize_to_pnml<TTransitionData: Clone + ToString, TArcData: Clone>(
   let writer = RefCell::new(Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2));
 
   let pnml_cookie = StartEndElementCookie::new(&writer, PNML_TAG_NAME)?;
-  let net_cookie = StartEndElementCookie::new_with_attrs(&writer, NET_TAG_NAME, &vec![
-    (ID_ATTR, PETRI_NET_ID),
-    (TYPE_ATTR, PNML_HTTP_REF)
-  ])?;
+  let net_cookie =
+    StartEndElementCookie::new_with_attrs(&writer, NET_TAG_NAME, &vec![(ID_ATTR, PETRI_NET_ID), (TYPE_ATTR, PNML_HTTP_REF)])?;
 
   write_places(&net, &writer, use_names_as_ids)?;
   write_transitions(&net, &writer, use_names_as_ids)?;
@@ -89,9 +87,7 @@ where
   TTransitionData: ToString,
 {
   let mut places = net.all_places();
-  places.sort_by(|left, right| {
-    create_place_id(left, use_names_as_ids).cmp(&create_place_id(right, use_names_as_ids))
-  });
+  places.sort_by(|left, right| create_place_id(left, use_names_as_ids).cmp(&create_place_id(right, use_names_as_ids)));
 
   for place in places {
     let cookie = StartEndElementCookie::new_with_attrs(
@@ -171,7 +167,9 @@ where
       &vec![(ID_ATTR_NAME, create_transition_id(transition, use_names_as_ids).as_str())],
     )?;
 
-    if let Some(data) = transition.data() && !transition.is_silent() {
+    if let Some(data) = transition.data()
+      && !transition.is_silent()
+    {
       let name = StartEndElementCookie::new(writer, NAME_TAG_NAME)?;
       let text = StartEndElementCookie::new(writer, TEXT_TAG_NAME)?;
 
@@ -201,15 +199,13 @@ where
 
 fn created_ordered_transitions_list<TTransitionData, TArcData>(
   net: &PetriNet<TTransitionData, TArcData>,
-  use_names_as_ids: bool
+  use_names_as_ids: bool,
 ) -> Vec<&Transition<TTransitionData, TArcData>>
 where
   TTransitionData: ToString,
 {
   let mut transitions = net.all_transitions();
-  transitions.sort_by(|left, right| {
-    create_transition_id(left, use_names_as_ids).cmp(&create_transition_id(right, use_names_as_ids))
-  });
+  transitions.sort_by(|left, right| create_transition_id(left, use_names_as_ids).cmp(&create_transition_id(right, use_names_as_ids)));
 
   transitions
 }
@@ -315,7 +311,7 @@ where
     true => match transition.is_silent() {
       false => transition.name().to_string(),
       //TODO: fix this by making all algorithms deterministic
-      true => "tau".to_string()
+      true => "tau".to_string(),
     },
     false => transition.id().to_string(),
   })

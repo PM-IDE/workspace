@@ -55,6 +55,7 @@ public record CollectClrEventsFromRunningProcessContext(
 
 public record CollectClrEventsFromCommandContext(
   string CommandName,
+  string WorkingDirectory,
   IReadOnlyList<string>? Arguments,
   CollectingClrEventsCommonContext CommonContext
 ) : CollectClrEventsContext(CommonContext);

@@ -134,6 +134,8 @@ impl PipelineParts {
       Self::clusterize_log_traces_k_means_grid_search(),
       Self::clusterize_log_traces_dbscan_grid_search(),
       Self::discover_ecfg(),
+      Self::summarize_ecfg(),
+      Self::summarize_event_log(),
       Self::discover_loops_strict(),
       Self::discover_traces_timeline_diagram(),
       Self::prepare_software_event_log(),
@@ -155,6 +157,7 @@ impl PipelineParts {
       Self::serialize_graph_prom_bytes(),
       Self::get_graph_info(),
       Self::get_petri_net_info(),
+      Self::dump_activities_logs_json(),
     ];
 
     let mut names_to_parts = HashMap::new();

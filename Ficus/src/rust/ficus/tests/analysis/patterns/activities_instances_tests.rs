@@ -122,7 +122,7 @@ fn execute_activities_discovery_test(
     false,
   );
 
-  let context = ActivitiesInstancesDiscoveryContext::new(context, strategy, |info, _| {
+  let context = ActivitiesInstancesDiscoveryContext::new(context, strategy, false, |info, _| {
     Rc::new(RefCell::new(XesEventImpl::new_with_min_date(info.node().borrow().name().clone())))
   });
 

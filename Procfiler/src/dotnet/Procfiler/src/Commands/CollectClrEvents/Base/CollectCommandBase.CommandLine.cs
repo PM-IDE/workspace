@@ -73,7 +73,9 @@ public abstract partial class CollectCommandBase
         throw new ArgumentNullException(nameof(CommandNameOption));
       }
 
-      return new CollectClrEventsFromCommandContext(command, TryGetArgumentsOrThrow(parseResult), commonContext);
+      var workingDirectory = parseResult.GetValueForOption(WorkingDirectoryOption) ?? string.Empty;
+
+      return new CollectClrEventsFromCommandContext(command, workingDirectory, TryGetArgumentsOrThrow(parseResult), commonContext);
     }
 
     if (parseResult.HasOption(ProcessIdOption))

@@ -1,5 +1,6 @@
 use super::errors::pipeline_errors::PipelinePartExecutionError;
 use crate::utils::{
+  context_key::DefaultContextKey,
   performance::performance_cookie::PerformanceLogger,
   user_data::{
     keys::{DefaultKey, Key},
@@ -15,6 +16,7 @@ pub trait LogMessageHandler: Send + Sync {
 
 pub struct PipelineInfrastructure {
   log_message_handler: Option<Arc<dyn LogMessageHandler>>,
+  apis: UserDataImpl,
 }
 
 impl PerformanceLogger<PipelinePartExecutionError> for PipelineInfrastructure {
@@ -24,9 +26,24 @@ impl PerformanceLogger<PipelinePartExecutionError> for PipelineInfrastructure {
   }
 }
 
+pub struct ApiIsNotSuppliedError(String);
+
+impl Into<PipelinePartExecutionError> for ApiIsNotSuppliedError {
+  fn into(self) -> PipelinePartExecutionError {
+    PipelinePartExecutionError::new_raw(format!("the api {} was not supplied", self.0))
+  }
+}
+
 impl PipelineInfrastructure {
-  pub fn new(log_message_handler: Option<Arc<dyn LogMessageHandler>>) -> Self {
-    Self { log_message_handler }
+  pub fn new(log_message_handler: Option<Arc<dyn LogMessageHandler>>, apis: UserDataImpl) -> Self {
+    Self { log_message_handler, apis }
+  }
+
+  pub fn get_api<T>(&self, key: &DefaultContextKey<T>) -> Result<&T, ApiIsNotSuppliedError> {
+    self
+      .apis
+      .get(key.key())
+      .ok_or_else(|| ApiIsNotSuppliedError(key.key().name().clone()))
   }
 
   pub fn log(&self, message: &str) -> Result<(), PipelinePartExecutionError> {

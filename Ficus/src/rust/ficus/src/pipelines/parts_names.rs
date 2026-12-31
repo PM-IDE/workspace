@@ -56,6 +56,8 @@ impl PipelineParts {
   pub const CREATE_THREADS_LOG: &'static str = "CreateThreadsLog";
   pub const ABSTRACT_TIMELINE_DIAGRAM: &'static str = "AbstractTimelineDiagram";
   pub const DISCOVER_ECFG: &'static str = "DiscoverECFG";
+  pub const SUMMARIZE_ECFG: &'static str = "SummarizeECFG";
+  pub const SUMMARIZE_EVENT_LOG: &'static str = "SummarizeEventLog";
   pub const DISCOVER_LOOPS_STRICT: &'static str = "DiscoverLoopsStrict";
   pub const DISCOVER_TRACES_TIMELINE_DIAGRAM: &'static str = "DiscoverTracesTimelineDiagram";
   pub const CONVERT_ECFG_TO_PETRI_NET: &'static str = "ConvertECFGToPetriNet";
@@ -64,6 +66,7 @@ impl PipelineParts {
   pub const SERIALIZE_GRAPH_PROM_BYTES: &'static str = "SerializeGraphPromBytes";
   pub const GET_GRAPH_INFO: &str = "GetGraphInfo";
   pub const GET_PETRI_NET_INFO: &str = "GetPetriNetInfo";
+  pub const DUMP_ACTIVITIES_LOGS_JSON: &str = "DumpActivitiesLogsJson";
 
   pub const PREPARE_SOFTWARE_EVENT_LOG: &'static str = "PrepareSoftwareEventLog";
   pub const SHORTEN_ALLOCATION_TYPE: &'static str = "ShortenAllocationType";

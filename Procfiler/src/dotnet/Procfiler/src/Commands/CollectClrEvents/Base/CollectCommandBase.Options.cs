@@ -39,6 +39,7 @@ public partial class CollectCommandBase
     command.AddOption(LogSerializationFormatOption);
     command.AddOption(ProduceObjectBinStacks);
     command.AddOption(ObjectsTrackingFilterRegex);
+    command.AddOption(WorkingDirectoryOption);
   }
 
   private Option<bool> SelfContainedOption { get; } =
@@ -69,6 +70,9 @@ public partial class CollectCommandBase
     new("--repeat", static () => 1, "The number of times launching of the program should be repeated");
 
   private Option<string> CommandNameOption { get; } = new("-command", "The command to be executed");
+
+  private Option<string?> WorkingDirectoryOption { get; } =
+    new("--working-dir", static () => null, "The working directory for the command");
 
   private Option<string> PathToCsprojOption { get; } =
     new("-csproj", "The path to the .csproj file of the project to be executed");
@@ -126,7 +130,8 @@ public partial class CollectCommandBase
     new("--log-serialization-format", static () => LogFormat.Xes, "The format which will be used to store event logs");
 
   private Option<bool> ProduceObjectBinStacks { get; } =
-    new("--produce-object-bin-stacks", static () => false, "Whether to store information about objects and types associated with methods calls");
+    new("--produce-object-bin-stacks", static () => false,
+      "Whether to store information about objects and types associated with methods calls");
 
   private Option<string?> ObjectsTrackingFilterRegex { get; } =
     new("--objects-tracking-filter-regex", static () => null, "Regex to narrow the set of types objects of which will be tracked");

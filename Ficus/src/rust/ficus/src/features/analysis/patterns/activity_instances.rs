@@ -454,6 +454,7 @@ pub fn create_new_log_from_activities_instances<TEventFactory>(
   log: &XesEventLogImpl,
   instances: &[Vec<ActivityInTraceInfo>],
   strategy: &UndefActivityHandlingStrategy<XesEventImpl>,
+  add_hierarchy_level: bool,
   event_from_activity_factory: &TEventFactory,
 ) -> XesEventLogImpl
 where
@@ -494,12 +495,14 @@ where
       let mut event = ptr.borrow_mut();
       let user_data = event.user_data_mut();
 
-      for event in &underlying_events {
-        execute_with_underlying_events(event, &mut |event| {
-          let payload_value = EventPayloadValue::String(activity.node.borrow().id().clone());
-          let key = Arc::from(format!("hierarchy_level_{}", level));
-          event.add_or_update_payload(key, payload_value);
-        })
+      if add_hierarchy_level {
+        for event in &underlying_events {
+          execute_with_underlying_events(event, &mut |event| {
+            let payload_value = EventPayloadValue::String(activity.node.borrow().id().clone());
+            let key = Arc::from(format!("hierarchy_level_{}", level));
+            event.add_or_update_payload(key, payload_value);
+          })
+        }
       }
 
       user_data.put_concrete(UNDERLYING_PATTERN_KIND_KEY.key(), *activity.node.borrow().pattern_kind());

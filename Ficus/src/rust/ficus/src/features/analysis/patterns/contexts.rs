@@ -129,6 +129,7 @@ where
   pub activities_context: ActivitiesDiscoveryContext<TClassExtractor, TNameCreator>,
   pub undef_events_handling_strategy: UndefActivityHandlingStrategy<XesEventImpl>,
   pub high_level_event_factory: TEvtFactory,
+  pub add_hierarchy_level: bool,
 }
 
 impl<TClassExtractor, TNameCreator, TEvtFactory> ActivitiesInstancesDiscoveryContext<TClassExtractor, TNameCreator, TEvtFactory>
@@ -140,12 +141,14 @@ where
   pub fn new(
     activities_context: ActivitiesDiscoveryContext<TClassExtractor, TNameCreator>,
     strategy: UndefActivityHandlingStrategy<XesEventImpl>,
+    add_hierarchy_level: bool,
     high_level_event_factory: TEvtFactory,
   ) -> Self {
     Self {
       activities_context,
       undef_events_handling_strategy: strategy,
       high_level_event_factory,
+      add_hierarchy_level,
     }
   }
 }
